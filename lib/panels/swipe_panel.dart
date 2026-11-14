@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:edhrec_commander_tinder/controllers/deck_controller.dart';
 import 'package:swipe_cards/swipe_cards.dart';
@@ -35,21 +36,37 @@ class SwipePanel extends StatelessWidget {
     return Column(
       children: [
         Expanded(
-          child: SwipeArea(
-            engine: engine,
-            items: items,
-            resolved: resolved,
-            deckCtrl: deckCtrl,
-            basicsLength: basicsLength,
-            onResolved: (i) {
-              // If resolved item is current engine item, notify parent post-frame.
-              if (engine?.currentItem == items[i]) {
-                WidgetsBinding.instance.addPostFrameCallback(
-                  (_) => onCardResolved(i),
-                );
+          child: Focus(
+            autofocus: true,
+            onKeyEvent: (node, event) {
+              if (event is KeyDownEvent) {
+                if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
+                  engine!.currentItem?.nope();
+                }
+
+                if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
+                  engine!.currentItem?.like();
+                }
               }
+
+              return KeyEventResult.ignored;
             },
-            onItemChanged: onItemChanged,
+            child: SwipeArea(
+              engine: engine,
+              items: items,
+              resolved: resolved,
+              deckCtrl: deckCtrl,
+              basicsLength: basicsLength,
+              onResolved: (i) {
+                // If resolved item is current engine item, notify parent post-frame.
+                if (engine?.currentItem == items[i]) {
+                  WidgetsBinding.instance.addPostFrameCallback(
+                    (_) => onCardResolved(i),
+                  );
+                }
+              },
+              onItemChanged: onItemChanged,
+            ),
           ),
         ),
         Align(
